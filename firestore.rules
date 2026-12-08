@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin() { return request.auth != null && request.auth.token.email == 'nguyenhongquy92@gmail.com' && request.auth.token.email_verified == true && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+  match /results/{id} {
+   allow read: if admin();
+   allow create: if request.auth != null && request.resource.data.keys().hasOnly(['name','className','lesson','score','correct','seconds','uid','createdAt']) && request.resource.data.uid == request.auth.uid && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80 && request.resource.data.className is string && request.resource.data.className.size() > 0 && request.resource.data.className.size() <= 30 && request.resource.data.lesson is int && request.resource.data.lesson >= 1 && request.resource.data.lesson <= 73 && request.resource.data.correct is int && request.resource.data.correct >= 0 && request.resource.data.correct <= 10 && request.resource.data.score == request.resource.data.correct * 10 && request.resource.data.seconds is int && request.resource.data.seconds >= 0 && request.resource.data.createdAt == request.time;
+   allow update, delete: if false;
+  }
+ }
+}
